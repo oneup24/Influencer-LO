@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseKOL — 11-Step KOL & KOC Operations Hub</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden transition-opacity" onclick="toggleMobileSidebar()"></div>
+
+    <div class="min-h-screen flex flex-col lg:flex-row">
+        
+        <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-200 ease-in-out flex flex-col justify-between">
+            <div>
+                <!-- Brand Logo -->
+                <div class="h-16 flex items-center justify-between px-6 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-200">
+                            <i data-lucide="workflow" class="w-4 h-4"></i>
+                        </div>
+                        <span class="font-bold text-lg tracking-tight text-slate-900">Pulse<span class="text-indigo-600">KOL</span></span>
+                    </div>
+                    <button class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100" onclick="toggleMobileSidebar()">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Active Client Briefs Quick List -->
+                <div class="px-4 py-4 border-b border-slate-100">
+                    <div class="flex items-center justify-between px-1 mb-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Client Briefs (Step 1)</span>
+                        <button onclick="openNewBriefModal()" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer">+ New Brief</button>
+                    </div>
+                    <div id="sidebarClientList" class="space-y-1">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="px-3 py-4 space-y-1">
+                    <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Daily Operations</p>
+                    
+                    <button type="button" onclick="openDiscoverIgModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-gradient-to-r from-pink-500/10 to-indigo-500/10 text-pink-700 hover:from-pink-500/15 hover:to-indigo-500/15 font-semibold text-sm transition cursor-pointer">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="instagram" class="w-4 h-4 text-pink-600"></i>
+                            Filter & DM IG KOCs
+                        </span>
+                        <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-pink-600 text-white">NEW</span>
+                    </button>
+
+                    <a href="#pipeline" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-medium text-sm transition" onclick="handleNavStage('ALL', this)">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                            Today's Command Home
+                        </span>
+                    </a>
+
+                    <a href="#outreach" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-sm transition" onclick="handleNavStage('OUTREACH', this)">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Outreach & Quotes
+                        </span>
+                        <span id="navBadgeOutreach" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700">0</span>
+                    </a>
+
+                    <a href="#client-confirm" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-sm transition" onclick="handleNavStage('CLIENT_REVIEW', this)">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="user-check" class="w-4 h-4"></i>
+                            Client Shortlist
+                        </span>
+                        <span id="navBadgeClient" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-sky-100 text-sky-700">0</span>
+                    </a>
+
+                    <a href="#logistics" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-sm transition" onclick="handleNavStage('LOGISTICS', this)">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="package" class="w-4 h-4"></i>
+                            Product & Pickup
+                        </span>
+                        <span id="navBadgeLogistics" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-700">0</span>
+                    </a>
+
+                    <a href="#brief-code" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-sm transition" onclick="handleNavStage('POST_PICKUP', this)">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="ticket" class="w-4 h-4"></i>
+                            Brief & Promo Codes
+                        </span>
+                        <span id="navBadgeBrief" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700">0</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Sidebar Bottom: Meta API Connection Status -->
+            <div class="p-4 border-t border-slate-100 space-y-3">
+                <div onclick="openMetaApiModal()" class="p-3 rounded-xl bg-slate-900 text-white cursor-pointer hover:bg-slate-800 transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold flex items-center gap-1.5">
+                            <span id="metaStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Meta Messaging API
+                        </span>
+                        <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-400"></i>
+                    </div>
+                    <p id="metaStatusText" class="text-[11px] text-slate-300">IG DM & FB Messenger Linked</p>
+                </div>
+
+                <div class="flex items-center gap-3 px-1">
+                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
+                        ME
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold text-slate-900 truncate">KOL Coordinator</p>
+                        <p class="text-[11px] text-slate-500 truncate">Multi-Client Workspace</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN WORKSPACE ==================== -->
+        <div class="flex-1 flex flex-col min-w-0">
+            
+            <!-- Top Header Bar -->
+            <header class="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 max-w-lg">
+                    <button class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" onclick="toggleMobileSidebar()" aria-label="Open menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    
+                    <!-- Search Input -->
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input 
+                            type="text" 
+                            id="globalSearch"
+                            placeholder="Search KOL name, profile URL, client, promo code..." 
+                            class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"
+                            oninput="renderPipelineTable()"
+                        >
+                    </div>
+                </div>
+
+                <!-- Right Header Actions -->
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <!-- Filter & DM IG KOCs Button -->
+                    <button onclick="openDiscoverIgModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-pink-200 bg-pink-50 hover:bg-pink-100 text-xs font-semibold text-pink-700 transition cursor-pointer">
+                        <i data-lucide="instagram" class="w-3.5 h-3.5 text-pink-600"></i>
+                        <span>Filter IG KOCs</span>
+                    </button>
+
+                    <!-- Meta IG/FB API Connect Button -->
+                    <button onclick="openMetaApiModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="hidden md:inline">IG DM / FB API</span>
+                        <span class="md:hidden">Meta API</span>
+                    </button>
+
+                    <!-- Copy Shortlist for Client (Step 7) -->
+                    <button onclick="copyClientShortlist()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 transition cursor-pointer" title="Copy formatted KOL shortlist + quotes to paste to client">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Copy List for Client</span>
+                    </button>
+
+                    <!-- Primary Action: Add KOL/KOC (Step 2) -->
+                    <button onclick="openAddKolModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Add KOL/KOC</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Dashboard Content -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+                
+                <!-- Multi-Client Campaign Switcher Bar (Step 1) -->
+                <section class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">KOL / KOC Campaign Operations</h1>
+                            <p class="text-xs text-slate-500">Track every creator from 1st outreach (Step 3) to product pick-up & promo code dispatch (Step 11).</p>
+                        </div>
+                        <button onclick="openNewBriefModal()" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                            <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-indigo-600"></i>
+                            + New Client Brief (Step 1)
+                        </button>
+                    </div>
+
+                    <!-- Client Filter Pills -->
+                    <div id="clientFilterPills" class="flex items-center gap-2 overflow-x-auto pb-1">
+                        <!-- Populated via JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== 4-STAGE WORKFLOW KPI CARDS (STEPS 2–11) ==================== -->
+                <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <!-- Stage 1: Outreach & Follow-Up (Steps 2-5) -->
+                    <div onclick="setStageFilter('OUTREACH')" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 hover:border-amber-300 shadow-xs transition cursor-pointer group">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-lg">Steps 2–5 • Outreach</span>
+                            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-bold text-slate-900" id="kpiOutreachCount">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Waiting 1st reply or quote/barter follow-up</p>
+                    </div>
+
+                    <!-- Stage 2: Client Final Confirm (Steps 6-9) -->
+                    <div onclick="setStageFilter('CLIENT_REVIEW')" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 hover:border-sky-300 shadow-xs transition cursor-pointer group">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-lg">Steps 6–9 • Shortlist</span>
+                            <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-105 transition">
+                                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-bold text-slate-900" id="kpiClientReviewCount">0</p>
+                        <p class="text-xs text-slate-500 mt-1">In campaign list • Pending client / KOL confirm</p>
+                    </div>
+
+                    <!-- Stage 3: Product Delivery / Pick-up (Step 10) -->
+                    <div onclick="setStageFilter('LOGISTICS')" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 hover:border-purple-300 shadow-xs transition cursor-pointer group">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-lg">Step 10 • Logistics</span>
+                            <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:scale-105 transition">
+                                <i data-lucide="truck" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-bold text-slate-900" id="kpiLogisticsCount">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Fill delivery address or store pick-up details</p>
+                    </div>
+
+                    <!-- Stage 4: Shooting Brief & Promo Code (Step 11) -->
+                    <div onclick="setStageFilter('POST_PICKUP')" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 hover:border-emerald-300 shadow-xs transition cursor-pointer group">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg">Step 11 • Brief & Code</span>
+                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p class="text-2xl font-bold text-slate-900" id="kpiBriefCodeCount">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Product received • Send brief & promo code</p>
+                    </div>
+                </section>
+
+                <!-- ==================== MAIN 11-STEP KOL PIPELINE TABLE ==================== -->
+                <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <!-- Stage Filter Tabs -->
+                    <div class="p-4 sm:px-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="stageTabsContainer">
+                            <button onclick="setStageFilter('ALL')" data-stage="ALL" class="stage-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition whitespace-nowrap cursor-pointer">
+                                All KOLs
+                            </button>
+                            <button onclick="setStageFilter('OUTREACH')" data-stage="OUTREACH" class="stage-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition whitespace-nowrap cursor-pointer">
+                                1. Outreach & Follow-Up (Steps 2–5)
+                            </button>
+                            <button onclick="setStageFilter('CLIENT_REVIEW')" data-stage="CLIENT_REVIEW" class="stage-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition whitespace-nowrap cursor-pointer">
+                                2. Client List & Confirm (Steps 6–9)
+                            </button>
+                            <button onclick="setStageFilter('LOGISTICS')" data-stage="LOGISTICS" class="stage-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition whitespace-nowrap cursor-pointer">
+                                3. Delivery / Pick-up (Step 10)
+                            </button>
+                            <button onclick="setStageFilter('POST_PICKUP')" data-stage="POST_PICKUP" class="stage-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition whitespace-nowrap cursor-pointer">
+                                4. Brief & Promo Code (Step 11)
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <label for="platformFilterSelect" class="text-xs font-medium text-slate-500 whitespace-nowrap">Channel:</label>
+                            <select id="platformFilterSelect" onchange="setPlatformFilter(this.value)" class="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer">
+                                <option value="ALL">All Platforms</option>
+                                <option value="Instagram">Instagram (IG) Only</option>
+                                <option value="Facebook">Facebook (FB) Only</option>
+                                <option value="TikTok">TikTok Only</option>
+                                <option value="YouTube">YouTube Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/70">
+                                    <th class="py-3.5 px-5">KOL / KOC & Channel</th>
+                                    <th class="py-3.5 px-4">Client Campaign</th>
+                                    <th class="py-3.5 px-4">Current Workflow Step</th>
+                                    <th class="py-3.5 px-4">Quote / Barter</th>
+                                    <th class="py-3.5 px-4">Product & Brief Status</th>
+                                    <th class="py-3.5 px-5 text-right">Quick Step Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pipelineTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: KOL WORKFLOW INSPECTOR (STEPS 2–11) ==================== -->
+    <div id="kolDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-slate-200 shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div class="flex items-center gap-3">
+                    <div id="modalKolAvatar" class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex items-center justify-center">
+                        KL
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="modalKolName" class="text-base font-bold text-slate-900">KOL Name</h3>
+                            <span id="modalKolPlatform" class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-pink-50 text-pink-700">Instagram</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
+                            <a id="modalKolUrlLink" href="#" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline truncate max-w-[260px] sm:max-w-sm inline-flex items-center gap-1">
+                                <span id="modalKolUrlText">https://instagram.com/...</span>
+                                <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+                            </a>
+                            <span>•</span>
+                            <span id="modalKolClientLabel">Client Brief</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="closeModal('kolDetailModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable Form for Steps 3–11) -->
+            <form id="kolWorkflowForm" onsubmit="saveKolWorkflow(event)" class="p-6 overflow-y-auto space-y-5">
+                <input type="hidden" id="editKolId">
+
+                <!-- Profile URL Field -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Profile URL</label>
+                    <input type="url" id="editKolUrl" required placeholder="https://www.instagram.com/username/" class="w-full px-3.5 py-2 text-xs font-mono text-slate-700 border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <!-- Step Selector -->
+                <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-indigo-900">Current Progress Stage (Steps 2 – 11)</label>
+                    <select id="editKolStep" class="w-full px-3.5 py-2.5 text-sm font-medium bg-white border border-indigo-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                        <option value="3">Step 3: 1st Outreach Sent (Campaign Brief)</option>
+                        <option value="4">Step 4: Waiting for KOL 1st Reply</option>
+                        <option value="5">Step 5: Follow-up Sent — Asking Quote / Barter</option>
+                        <option value="6">Step 6: KOL Confirmed — Added to Campaign List</option>
+                        <option value="7">Step 7: Sent List to Client — Waiting Final Confirm</option>
+                        <option value="8">Step 8: Client Confirmed ✓</option>
+                        <option value="9">Step 9: Re-confirmed with KOL / KOC ✓</option>
+                        <option value="10">Step 10: Fill Delivery / Store Pick-up Info</option>
+                        <option value="11">Step 11: Product Picked Up — Send Shooting Brief & Promo Code</option>
+                    </select>
+                </div>
+
+                <!-- Meta IG DM / FB Messenger Quick Template Box -->
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="message-square" class="w-3.5 h-3.5 text-indigo-600"></i>
+                            IG DM / FB Messenger Quick Message
+                        </span>
+                        <select id="dmTemplateSelect" onchange="loadDmTemplate()" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700">
+                            <option value="step3">Template: Step 3 (1st Outreach Brief)</option>
+                            <option value="step5">Template: Step 5 (Follow-up Quote/Barter)</option>
+                            <option value="step9">Template: Step 9 (Client Confirmed + Ask Pickup/Delivery)</option>
+                            <option value="step11">Template: Step 11 (Shooting Brief + Promo Code)</option>
+                        </select>
+                    </div>
+                    <textarea id="dmMessagePreview" rows="3" class="w-full p-2.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:border-indigo-500"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] text-slate-500">Channel: <strong id="dmChannelLabel">Instagram DM</strong></span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="copyDmText()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                                Copy Text
+                            </button>
+                            <button type="button" onclick="sendViaMetaApi()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="send" class="w-3 h-3"></i>
+                                Send via Meta API
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5 & Step 8: Deal Terms & Manual Client Approval -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Step 5: Deal Type & Quotation</label>
+                        <div class="flex gap-2">
+                            <select id="editDealType" class="px-3 py-2 text-xs font-medium border border-slate-200 rounded-xl bg-white">
+                                <option value="Paid">Paid Quote</option>
+                                <option value="Barter">Barter Deal</option>
+                                <option value="Paid + Barter">Paid + Barter</option>
+                            </select>
+                            <input type="text" id="editQuoteAmount" placeholder="e.g. $1,500 HKD" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Step 8: Client Final Confirmation (Manual)</label>
+                        <select id="editClientApproved" class="w-full px-3 py-2 text-xs font-medium border border-slate-200 rounded-xl bg-white">
+                            <option value="pending">Not Yet Sent / Pending Client</option>
+                            <option value="sent">Sent to Client (Step 7)</option>
+                            <option value="approved">Client Confirmed ✓ (Step 8)</option>
+                            <option value="rejected">Client Declined</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 10: Product Delivery or Store Pick-up -->
+                <div class="p-4 rounded-xl border border-purple-100 bg-purple-50/40 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                            <i data-lucide="package" class="w-3.5 h-3.5 text-purple-600"></i>
+                            Step 10: Product Sending / Pick-up Details
+                        </span>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-900 cursor-pointer">
+                            <input type="checkbox" id="editProductPickedUp" class="rounded text-indigo-600">
+                            <span>Product Received / Picked Up ✓</span>
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600 mb-1">Fulfillment Method</label>
+                            <select id="editFulfillmentMethod" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white">
+                                <option value="Delivery">Courier Delivery</option>
+                                <option value="Pickup">Store / Office Pick-up</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-medium text-slate-600 mb-1">Delivery Address or Pick-up Location & Time</label>
+                            <input type="text" id="editFulfillmentDetail" placeholder="e.g. Causeway Bay Flagship Store • Fri 3pm OR SF Express #8821" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 11: Shooting Brief & Promo Code (After Pick-up) -->
+                <div class="p-4 rounded-xl border border-emerald-100 bg-emerald-50/40 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                            <i data-lucide="ticket" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            Step 11: Shooting Brief & Unique Promo Code
+                        </span>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 cursor-pointer">
+                            <input type="checkbox" id="editBriefCodeSent" class="rounded text-emerald-600">
+                            <span>Brief & Code Sent to KOL ✓</span>
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600 mb-1">Unique Promo Code</label>
+                            <input type="text" id="editPromoCode" placeholder="e.g. GLOWSARAH15" class="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-xl bg-white">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-medium text-slate-600 mb-1">Shooting Brief Link / Key Angles</label>
+                            <input type="text" id="editShootingBrief" placeholder="e.g. Notion Brief v2 • Highlight texture + mention promo code" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('kolDetailModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs cursor-pointer">
+                        Save KOL Progress
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADD NEW KOL / KOC (STEP 2) ==================== -->
+    <div id="addKolModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Add Discovered KOL / KOC (Step 2)</h3>
+                <button onclick="closeModal('addKolModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="addKolForm" onsubmit="handleAddKol(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Client Campaign Brief *</label>
+                    <select id="newKolClient" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">KOL / KOC Name *</label>
+                    <input type="text" id="newKolName" required placeholder="e.g. Chloe Chan" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Profile URL *</label>
+                    <input type="text" id="newKolUrl" required placeholder="https://www.instagram.com/chloe.daily/" oninput="autoDetectPlatformFromUrl(this.value)" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Platform</label>
+                        <select id="newKolPlatform" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                            <option value="Instagram">Instagram (IG)</option>
+                            <option value="Facebook">Facebook (FB)</option>
+                            <option value="TikTok">TikTok</option>
+                            <option value="YouTube">YouTube (YT)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Starting Step</label>
+                        <select id="newKolStep" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+                            <option value="3">Step 3: 1st Outreach Sent</option>
+                            <option value="4">Step 4: Waiting 1st Reply</option>
+                            <option value="5">Step 5: Asking Quote/Barter</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('addKolModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Add to Pipeline</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: NEW CLIENT BRIEF (STEP 1) ==================== -->
+    <div id="newBriefModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-900">Add Client Campaign Brief (Step 1)</h3>
+                <button onclick="closeModal('newBriefModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="newBriefForm" onsubmit="handleCreateBrief(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Client Brand Name *</label>
+                    <input type="text" id="briefClientName" required placeholder="e.g. GlowLab Skincare" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Campaign Title *</label>
+                    <input type="text" id="briefCampaignTitle" required placeholder="e.g. Winter Hydrating Serum Launch" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target KOL/KOC Count</label>
+                    <input type="number" id="briefTargetCount" value="8" min="1" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('newBriefModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Save Client Brief</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: META IG DM & FB MESSENGER API SETUP ==================== -->
+    <div id="metaApiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Meta Graph API (IG DM & FB Messenger)</h3>
+                        <p class="text-xs text-slate-500">Connect your Business Page to send outreach & track KOL replies</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('metaApiModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="saveMetaApiSettings(event)" class="p-6 space-y-4">
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <div>
+                            <p class="text-xs font-bold text-emerald-900">Instagram Professional + FB Page Connected</p>
+                            <p class="text-[11px] text-emerald-700">Permissions: instagram_manage_messages, pages_messaging</p>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-emerald-700">v21.0 Active</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Meta Page Access Token</label>
+                    <input type="password" id="metaPageToken" value="EAABsbCS1iHgBO7ZC9xDemoTokenForKOLOutreach" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Instagram Business Account ID</label>
+                    <input type="text" id="metaIgAccountId" value="17841405822304914" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+                    <p class="font-semibold text-slate-800">How Meta API helps your 11-step workflow:</p>
+                    <p>• <strong>Step 3 & 5:</strong> Send 1st outreach brief & quote follow-ups directly to IG DM / FB Messenger.</p>
+                    <p>• <strong>Step 4:</strong> Auto-flags when a KOL/KOC replies so you know who is ready for quotation.</p>
+                    <p>• <strong>Step 11:</strong> Sends the shooting brief & promo code once product pick-up is checked.</p>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('metaApiModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Close</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Test & Sync Webhook</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DISCOVER & FILTER IG KOCs (STEP 2 -> STEP 3) ==================== -->
+    <div id="discoverIgModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col border border-slate-200 shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-pink-50/80 via-white to-indigo-50/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center shadow-xs">
+                        <i data-lucide="instagram" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Filter & Select Instagram KOCs</h3>
+                        <p class="text-xs text-slate-500">Filter IG creators by niche, follower tier & engagement, then select to DM directly</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('discoverIgModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- IG Filter Controls -->
+            <div class="p-4 sm:px-6 bg-slate-50/80 border-b border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Keyword / Bio / Location</label>
+                    <input type="text" id="igFilterKeyword" oninput="renderIgDiscoveryList()" placeholder="e.g. skincare, HK, cafe..." class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-pink-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Content Niche</label>
+                    <select id="igFilterNiche" onchange="renderIgDiscoveryList()" class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-pink-500">
+                        <option value="ALL">All Niches</option>
+                        <option value="Skincare & Beauty">Skincare & Beauty</option>
+                        <option value="Food & Cafe">Food & Cafe</option>
+                        <option value="Fitness & Wellness">Fitness & Wellness</option>
+                        <option value="Fashion & Lifestyle">Fashion & Lifestyle</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Follower Tier (KOC / KOL)</label>
+                    <select id="igFilterTier" onchange="renderIgDiscoveryList()" class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-pink-500">
+                        <option value="ALL">All Follower Sizes</option>
+                        <option value="NANO">Nano KOC (1K – 10K)</option>
+                        <option value="MICRO">Micro KOC (10K – 50K)</option>
+                        <option value="MID">Mid-Tier KOL (50K+)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Min Engagement Rate</label>
+                    <select id="igFilterEr" onchange="renderIgDiscoveryList()" class="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-pink-500">
+                        <option value="0">Any Engagement Rate</option>
+                        <option value="3">3.0%+ (Healthy)</option>
+                        <option value="5">5.0%+ (High KOC)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Filtered IG Accounts List -->
+            <div id="igDiscoveryResults" class="p-4 sm:px-6 overflow-y-auto flex-1 space-y-2.5">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Bottom Selection & Direct DM Action Bar -->
+            <div class="px-6 py-3.5 border-t border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="text-xs font-semibold text-slate-700"><span id="selectedIgCount" class="text-pink-600 font-bold">0</span> IG KOC(s) selected</span>
+                    <span class="text-slate-300">|</span>
+                    <label for="discoveryTargetClient" class="text-xs text-slate-500">Assign to Brief:</label>
+                    <select id="discoveryTargetClient" class="px-2.5 py-1.5 text-xs font-semibold border border-slate-200 rounded-lg bg-slate-50 text-slate-800">
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="clearIgSelection()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                        Clear
+                    </button>
+                    <button type="button" onclick="startDmWithSelectedIgKocs()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-indigo-600 hover:from-pink-700 hover:to-indigo-700 text-white text-xs font-semibold shadow-xs cursor-pointer">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        <span>Direct DM Selected KOCs</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE-OVER DRAWER: LIVE IN-DASHBOARD IG DM ==================== -->
+    <div id="igDmDrawer" class="fixed inset-0 z-50 hidden justify-end bg-slate-900/40 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-lg h-full flex flex-col shadow-2xl border-l border-slate-200">
+            <!-- Drawer Header -->
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Direct Instagram DM Console</h3>
+                        <p class="text-[11px] text-slate-500">Send outreach, follow up on quotes & log replies automatically</p>
+                    </div>
+                </div>
+                <button onclick="closeIgDmDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Selected Recipient Switcher Pills (when messaging 1 or multiple selected KOCs) -->
+            <div class="px-5 py-2.5 border-b border-slate-100 bg-white flex items-center gap-2 overflow-x-auto" id="dmRecipientTabs">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Active Recipient Profile & Meta Window Status -->
+            <div id="dmActiveRecipientHeader" class="px-5 py-3 bg-indigo-50/50 border-b border-indigo-100/80 flex items-center justify-between gap-2">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Step 6 Quick Action: Drop Agreed KOC into Destinated Campaign -->
+            <div class="px-5 py-3 bg-emerald-50/70 border-b border-emerald-200/80 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        KOC Agreed? Drop into Campaign (Step 6)
+                    </span>
+                    <span id="dmStepStatusBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">
+                        Step 4
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <select id="dmConfirmCampaignSelect" class="sm:col-span-5 px-2.5 py-1.5 text-xs font-semibold bg-white border border-emerald-200 rounded-xl text-slate-800 focus:outline-none focus:border-emerald-500" title="Select destinated client campaign">
+                        <!-- Populated via JS -->
+                    </select>
+                    <select id="dmConfirmDealType" class="sm:col-span-3 px-2 py-1.5 text-xs font-medium bg-white border border-emerald-200 rounded-xl text-slate-700 focus:outline-none focus:border-emerald-500">
+                        <option value="Paid">Paid</option>
+                        <option value="Barter">Barter</option>
+                        <option value="Paid + Barter">Paid + Barter</option>
+                    </select>
+                    <input type="text" id="dmConfirmQuote" placeholder="Rate / Barter..." class="sm:col-span-4 px-2.5 py-1.5 text-xs bg-white border border-emerald-200 rounded-xl text-slate-800 focus:outline-none focus:border-emerald-500">
+                </div>
+                <button type="button" id="dmDropToCampaignBtn" onclick="confirmKocIntoCampaignFromDm()" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer">
+                    <i data-lucide="folder-check" class="w-3.5 h-3.5"></i>
+                    <span>Confirm & Drop into Campaign List (Step 6)</span>
+                </button>
+            </div>
+
+            <!-- Live Chat History Bubbles -->
+            <div id="dmChatMessages" class="flex-1 p-5 overflow-y-auto space-y-3 bg-slate-50/50">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Quick Step Templates & Composer -->
+            <div class="p-4 border-t border-slate-200 bg-white space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 overflow-x-auto">
+                        <button type="button" onclick="applyDrawerTemplate('step3')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold whitespace-nowrap cursor-pointer">
+                            Step 3: 1st Brief
+                        </button>
+                        <button type="button" onclick="applyDrawerTemplate('step5')" class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 text-[11px] font-semibold whitespace-nowrap cursor-pointer">
+                            Step 5: Ask Quote
+                        </button>
+                        <button type="button" onclick="applyDrawerTemplate('step9')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-semibold whitespace-nowrap cursor-pointer">
+                            Step 9: Confirmed
+                        </button>
+                        <button type="button" onclick="applyDrawerTemplate('step11')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold whitespace-nowrap cursor-pointer">
+                            Step 11: Code
+                        </button>
+                    </div>
+                    <button type="button" onclick="simulateKocReply()" class="text-[11px] font-semibold text-indigo-600 hover:underline whitespace-nowrap cursor-pointer" title="Test receiving a reply from this KOC">
+                        + Simulate Reply
+                    </button>
+                </div>
+
+                <div class="flex items-end gap-2">
+                    <textarea id="drawerDmInput" rows="2" placeholder="Write your IG DM message..." class="flex-1 p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+                    <button type="button" onclick="sendDrawerDmMessage()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 shadow-xs cursor-pointer">
+                        <span>Send</span>
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // -------------------- STATE: CLIENT BRIEFS (STEP 1) --------------------
+        let clientCampaigns = [
+            { id: 'ALL', client: 'All Clients', campaign: 'All Active Campaigns', color: 'bg-slate-900 text-white' },
+            { id: 'CL-1', client: 'GlowLab Skincare', campaign: 'Hydra-Barrier Serum Drop', color: 'bg-pink-100 text-pink-700' },
+            { id: 'CL-2', client: 'Harbour Bistro F&B', campaign: 'Weekend Tasting Menu', color: 'bg-amber-100 text-amber-700' },
+            { id: 'CL-3', client: 'VoltFit Studio', campaign: 'New Year Pilates Pass', color: 'bg-sky-100 text-sky-700' }
+        ];
+
+        // -------------------- STATE: KOL / KOC PIPELINE (STEPS 2–11) --------------------
+        let kolPipeline = [
+            {
+                id: 'KOL-01',
+                clientId: 'CL-1',
+                name: 'Sarah Wong',
+                profileUrl: 'https://www.instagram.com/sarah.glowdaily/',
+                platform: 'Instagram',
+                dmChannel: 'IG DM',
+                lastDmNote: 'Replied 1h ago: "Interested! Can you share rate details?"',
+                step: 5, // Step 5: Send follow up & ask quote/barter
+                dealType: 'Paid + Barter',
+                quoteAmount: 'Pending Quote',
+                clientApproved: 'pending',
+                fulfillmentMethod: 'Delivery',
+                fulfillmentDetail: '',
+                productPickedUp: false,
+                promoCode: '',
+                shootingBrief: '',
+                briefCodeSent: false
+            },
+            {
+                id: 'KOL-02',
+                clientId: 'CL-1',
+                name: 'Mimi Chan',
+                profileUrl: 'https://www.instagram.com/mimi_beautyhk/',
+                platform: 'Instagram',
+                dmChannel: 'IG DM',
+                lastDmNote: 'Confirmed $1,800 HKD for 1 IG Reel + 2 Stories',
+                step: 7, // Step 7: Sent list to client to final confirm
+                dealType: 'Paid',
+                quoteAmount: '$1,800 HKD',
+                clientApproved: 'sent',
+                fulfillmentMethod: 'Pickup',
+                fulfillmentDetail: '',
+                productPickedUp: false,
+                promoCode: '',
+                shootingBrief: '',
+                briefCodeSent: false
+            },
+            {
+                id: 'KOL-03',
+                clientId: 'CL-2',
+                name: 'Kevin Foodie',
+                profileUrl: 'https://www.facebook.com/kevineatshk',
+                platform: 'Facebook',
+                dmChannel: 'FB Messenger',
+                lastDmNote: 'Client confirmed ✓ — Needs restaurant booking / voucher pick-up info',
+                step: 10, // Step 10: Fill in sending product or pick-up info
+                dealType: 'Barter',
+                quoteAmount: 'Barter ($800 Dinner)',
+                clientApproved: 'approved',
+                fulfillmentMethod: 'Pickup',
+                fulfillmentDetail: 'Tsim Sha Tsui Harbour Branch • Need date confirm',
+                productPickedUp: false,
+                promoCode: '',
+                shootingBrief: '',
+                briefCodeSent: false
+            },
+            {
+                id: 'KOL-04',
+                clientId: 'CL-1',
+                name: 'Chloe Lam',
+                profileUrl: 'https://www.tiktok.com/@chloelam.style',
+                platform: 'TikTok',
+                dmChannel: 'IG DM',
+                lastDmNote: 'Picked up serum set at Central showroom today!',
+                step: 11, // Step 11: Send shooting brief & promo code after pick up
+                dealType: 'Paid',
+                quoteAmount: '$2,200 HKD',
+                clientApproved: 'approved',
+                fulfillmentMethod: 'Pickup',
+                fulfillmentDetail: 'Central Showroom • Picked up ✓',
+                productPickedUp: true,
+                promoCode: 'GLOWCHLOE15',
+                shootingBrief: 'Notion Brief #04 — 30s morning routine hook',
+                briefCodeSent: false
+            },
+            {
+                id: 'KOL-05',
+                clientId: 'CL-3',
+                name: 'Toby Fitness',
+                profileUrl: 'https://www.youtube.com/@tobymoves',
+                platform: 'YouTube',
+                dmChannel: 'IG DM',
+                lastDmNote: '1st outreach campaign brief sent yesterday',
+                step: 4, // Step 4: Wait for 1st reply
+                dealType: 'Paid',
+                quoteAmount: 'Waiting Reply',
+                clientApproved: 'pending',
+                fulfillmentMethod: 'Delivery',
+                fulfillmentDetail: '',
+                productPickedUp: false,
+                promoCode: '',
+                shootingBrief: '',
+                briefCodeSent: false
+            },
+            {
+                id: 'KOL-06',
+                clientId: 'CL-2',
+                name: 'Joey Bites',
+                profileUrl: 'https://www.instagram.com/joeybites_hk/',
+                platform: 'Instagram',
+                dmChannel: 'IG DM',
+                lastDmNote: 'Added to shortlist — Ready to send to Harbour Bistro client',
+                step: 6, // Step 6: Confirmed, put into campaign list
+                dealType: 'Barter',
+                quoteAmount: 'Barter Meal',
+                clientApproved: 'pending',
+                fulfillmentMethod: 'Pickup',
+                fulfillmentDetail: '',
+                productPickedUp: false,
+                promoCode: '',
+                shootingBrief: '',
+                briefCodeSent: false
+            }
+        ];
+
+        let selectedClientId = 'ALL';
+        let selectedStageFilter = 'ALL';
+        let selectedPlatformFilter = 'ALL';
+
+        // Curated IG KOC Discovery Pool (Step 2 Search & Filter)
+        const igDiscoveryPool = [
+            {
+                id: 'IG-DISC-1',
+                name: 'Bella Tsang',
+                profileUrl: 'https://www.instagram.com/bella.skindays/',
+                niche: 'Skincare & Beauty',
+                followers: 8400,
+                followersLabel: '8.4K',
+                tier: 'NANO',
+                engagementRate: 6.2,
+                bio: 'HK sensitive skin diary • Honest texture reviews & empty bottles',
+                hasRepliedBefore: false
+            },
+            {
+                id: 'IG-DISC-2',
+                name: 'Audrey Leung',
+                profileUrl: 'https://www.instagram.com/audrey.cafehop/',
+                niche: 'Food & Cafe',
+                followers: 14200,
+                followersLabel: '14.2K',
+                tier: 'MICRO',
+                engagementRate: 5.1,
+                bio: 'Hong Kong specialty coffee, brunch spots & hidden bistros',
+                hasRepliedBefore: true
+            },
+            {
+                id: 'IG-DISC-3',
+                name: 'Hazel Kwok',
+                profileUrl: 'https://www.instagram.com/hazel.pilateshk/',
+                niche: 'Fitness & Wellness',
+                followers: 6900,
+                followersLabel: '6.9K',
+                tier: 'NANO',
+                engagementRate: 7.4,
+                bio: 'Reformer Pilates instructor in Central • Wellness & activewear',
+                hasRepliedBefore: false
+            },
+            {
+                id: 'IG-DISC-4',
+                name: 'Vivian Ho',
+                profileUrl: 'https://www.instagram.com/vivianho.lookbook/',
+                niche: 'Fashion & Lifestyle',
+                followers: 28500,
+                followersLabel: '28.5K',
+                tier: 'MICRO',
+                engagementRate: 4.3,
+                bio: 'Minimalist daily outfits • Reels creator based in HK',
+                hasRepliedBefore: true
+            },
+            {
+                id: 'IG-DISC-5',
+                name: 'Celine Yip',
+                profileUrl: 'https://www.instagram.com/celine.glowlab/',
+                niche: 'Skincare & Beauty',
+                followers: 54000,
+                followersLabel: '54.0K',
+                tier: 'MID',
+                engagementRate: 3.8,
+                bio: 'Beauty editor & skincare ingredient nerd • Collaborations via DM',
+                hasRepliedBefore: false
+            },
+            {
+                id: 'IG-DISC-6',
+                name: 'Marcus Tam',
+                profileUrl: 'https://www.instagram.com/marcus.biteshk/',
+                niche: 'Food & Cafe',
+                followers: 9100,
+                followersLabel: '9.1K',
+                tier: 'NANO',
+                engagementRate: 5.8,
+                bio: 'Kowloon & HK Island food explorer • High-save Reel reviews',
+                hasRepliedBefore: false
+            }
+        ];
+
+        let selectedDiscoveryIds = new Set();
+        let dmQueueKolIds = [];
+        let activeDmKolId = null;
+
+        const STEP_META = {
+            3: { label: 'Step 3: 1st Outreach Sent', group: 'OUTREACH', badge: 'bg-amber-50 text-amber-700 border-amber-200', nextBtn: 'Mark Replied (Step 5)' },
+            4: { label: 'Step 4: Waiting 1st Reply', group: 'OUTREACH', badge: 'bg-amber-50 text-amber-700 border-amber-200', nextBtn: 'Send Quote Follow-up (Step 5)' },
+            5: { label: 'Step 5: Ask Quote / Barter', group: 'OUTREACH', badge: 'bg-orange-50 text-orange-700 border-orange-200', nextBtn: 'Add to Campaign List (Step 6)' },
+            6: { label: 'Step 6: In Campaign List', group: 'CLIENT_REVIEW', badge: 'bg-sky-50 text-sky-700 border-sky-200', nextBtn: 'Mark Sent to Client (Step 7)' },
+            7: { label: 'Step 7: Sent to Client', group: 'CLIENT_REVIEW', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', nextBtn: 'Client Confirmed ✓ (Step 8)' },
+            8: { label: 'Step 8: Client Confirmed', group: 'CLIENT_REVIEW', badge: 'bg-blue-50 text-blue-700 border-blue-200', nextBtn: 'Confirm w/ KOL (Step 9)' },
+            9: { label: 'Step 9: Confirmed w/ KOL', group: 'CLIENT_REVIEW', badge: 'bg-teal-50 text-teal-700 border-teal-200', nextBtn: 'Set Delivery/Pickup (Step 10)' },
+            10: { label: 'Step 10: Delivery / Pick-up', group: 'LOGISTICS', badge: 'bg-purple-50 text-purple-700 border-purple-200', nextBtn: 'Mark Picked Up → Brief (Step 11)' },
+            11: { label: 'Step 11: Brief & Promo Code', group: 'POST_PICKUP', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', nextBtn: 'Send Brief & Code ✓' }
+        };
+
+        // -------------------- INITIALIZATION --------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            renderClientPills();
+            renderPipelineTable();
+            if (window.lucide) lucide.createIcons();
+        });
+
+        // -------------------- RENDER CLIENT SWITCHER PILLS --------------------
+        function renderClientPills() {
+            const pillsContainer = document.getElementById('clientFilterPills');
+            const sidebarContainer = document.getElementById('sidebarClientList');
+
+            pillsContainer.innerHTML = clientCampaigns.map(c => {
+                const count = c.id === 'ALL' 
+                    ? kolPipeline.length 
+                    : kolPipeline.filter(k => k.clientId === c.id).length;
+                const isSelected = selectedClientId === c.id;
+
+                return `
+                    <button onclick="selectClient('${c.id}')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap cursor-pointer ${
+                        isSelected 
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs' 
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }">
+                        <span>${c.client}</span>
+                        ${c.id !== 'ALL' ? `<span class="opacity-75 font-normal hidden sm:inline">• ${c.campaign}</span>` : ''}
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] ${isSelected ? 'bg-white/20 text-white' : 'bg-white text-slate-600'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Also render compact list in left sidebar
+            sidebarContainer.innerHTML = clientCampaigns.filter(c => c.id !== 'ALL').map(c => {
+                const count = kolPipeline.filter(k => k.clientId === c.id).length;
+                const isSelected = selectedClientId === c.id;
+                return `
+                    <button onclick="selectClient('${c.id}')" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs transition cursor-pointer ${
+                        isSelected ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-50'
+                    }">
+                        <div class="truncate pr-2">
+                            <p class="truncate font-medium">${c.client}</p>
+                            <p class="text-[10px] text-slate-400 truncate">${c.campaign}</p>
+                        </div>
+                        <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600 shrink-0">${count}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectClient(clientId) {
+            selectedClientId = clientId;
+            renderClientPills();
+            renderPipelineTable();
+        }
+
+        function setStageFilter(stage) {
+            selectedStageFilter = stage;
+            document.querySelectorAll('.stage-tab').forEach(btn => {
+                if (btn.dataset.stage === stage) {
+                    btn.className = 'stage-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition whitespace-nowrap cursor-pointer';
+                } else {
+                    btn.className = 'stage-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition whitespace-nowrap cursor-pointer';
+                }
+            });
+            renderPipelineTable();
+        }
+
+        function setPlatformFilter(platform) {
+            selectedPlatformFilter = platform;
+            renderPipelineTable();
+        }
+
+        function handleNavStage(stage, el) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.className = 'nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-sm transition';
+            });
+            el.className = 'nav-item flex items-center justify-between px-3 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-medium text-sm transition';
+            setStageFilter(stage);
+            if (window.innerWidth < 1024) toggleMobileSidebar();
+        }
+
+        // -------------------- RENDER PIPELINE TABLE & KPI COUNTERS --------------------
+        function renderPipelineTable() {
+            const tbody = document.getElementById('pipelineTableBody');
+            const searchQuery = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
+
+            // Filter by selected client first for accurate KPI counts
+            const clientScopedKols = selectedClientId === 'ALL'
+                ? kolPipeline
+                : kolPipeline.filter(k => k.clientId === selectedClientId);
+
+            // Update 4 Stage KPI Cards & Sidebar Badges
+            const outreachCount = clientScopedKols.filter(k => STEP_META[k.step]?.group === 'OUTREACH').length;
+            const clientReviewCount = clientScopedKols.filter(k => STEP_META[k.step]?.group === 'CLIENT_REVIEW').length;
+            const logisticsCount = clientScopedKols.filter(k => STEP_META[k.step]?.group === 'LOGISTICS').length;
+            const briefCodeCount = clientScopedKols.filter(k => STEP_META[k.step]?.group === 'POST_PICKUP').length;
+
+            document.getElementById('kpiOutreachCount').textContent = outreachCount;
+            document.getElementById('kpiClientReviewCount').textContent = clientReviewCount;
+            document.getElementById('kpiLogisticsCount').textContent = logisticsCount;
+            document.getElementById('kpiBriefCodeCount').textContent = briefCodeCount;
+
+            document.getElementById('navBadgeOutreach').textContent = outreachCount;
+            document.getElementById('navBadgeClient').textContent = clientReviewCount;
+            document.getElementById('navBadgeLogistics').textContent = logisticsCount;
+            document.getElementById('navBadgeBrief').textContent = briefCodeCount;
+
+            // Apply Stage Tab, Platform & Search Filter
+            const filtered = clientScopedKols.filter(kol => {
+                const matchesStage = selectedStageFilter === 'ALL' || STEP_META[kol.step]?.group === selectedStageFilter;
+                const matchesPlatform = selectedPlatformFilter === 'ALL' || kol.platform === selectedPlatformFilter;
+                const clientObj = clientCampaigns.find(c => c.id === kol.clientId);
+                const clientText = clientObj ? `${clientObj.client} ${clientObj.campaign}`.toLowerCase() : '';
+                const matchesSearch = !searchQuery ||
+                    kol.name.toLowerCase().includes(searchQuery) ||
+                    kol.profileUrl.toLowerCase().includes(searchQuery) ||
+                    kol.platform.toLowerCase().includes(searchQuery) ||
+                    (kol.promoCode || '').toLowerCase().includes(searchQuery) ||
+                    clientText.includes(searchQuery);
+                return matchesStage && matchesPlatform && matchesSearch;
+            });
+            el.className = 'nav-item flex items-center justify-between px-3 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-medium text-sm transition';
+            setStageFilter(stage);
+            if (window.innerWidth < 1024) toggleMobileSidebar();
+        }
+
+        // -------------------- RENDER PIPELINE TABLE & KPI COUNTERS --------------------
+        function renderPipelineTable() {
+            const tbody = document.getElementById('pipelineTableBody');
+            const searchQuery = (document.getElementById('globalSearch')?.value || '').toLowerCase().trim();
+
+            // Filter by selected client first for accurate KPI counts
+            const clientScopedKols = selectedClientId === 'ALL'
+                ? kolPipeline
+                : kolPipeline.filter(k => k.clientId === selectedClientId);
+
+            // Update 4 Stage KPI Cards & Sidebar Badges
+            const outreachCount = clientScopedKols.filter(k => STEP_META[k.step]?.group === 'OUTREACH').length;
+            const clientReviewCount = clientScopedKols.filter(k => STEP_META[k.step]?.group === 'CLIENT_REVIEW').length;
+            const logisticsCount = clientScopedKols.filter(k => STEP_META[k.step]?.group === 'LOGISTICS').length;
+            const briefCodeCount = clientScopedKols.filter(k => STEP_META[k.step]?.group === 'POST_PICKUP').length;
+
+            document.getElementById('kpiOutreachCount').textContent = outreachCount;
+            document.getElementById('kpiClientReviewCount').textContent = clientReviewCount;
+            document.getElementById('kpiLogisticsCount').textContent = logisticsCount;
+            document.getElementById('kpiBriefCodeCount').textContent = briefCodeCount;
+
+            document.getElementById('navBadgeOutreach').textContent = outreachCount;
+            document.getElementById('navBadgeClient').textContent = clientReviewCount;
+            document.getElementById('navBadgeLogistics').textContent = logisticsCount;
+            document.getElementById('navBadgeBrief').textContent = briefCodeCount;
+
+            // Apply Stage Tab & Search Filter
+            const filtered = clientScopedKols.filter(kol => {
+                const matchesStage = selectedStageFilter === 'ALL' || STEP_META[kol.step]?.group === selectedStageFilter;
+                const clientObj = clientCampaigns.find(c => c.id === kol.clientId);
+                const clientText = clientObj ? `${clientObj.client} ${clientObj.campaign}`.toLowerCase() : '';
+                const matchesSearch = !searchQuery ||
+                    kol.name.toLowerCase().includes(searchQuery) ||
+                    kol.profileUrl.toLowerCase().includes(searchQuery) ||
+                    kol.platform.toLowerCase().includes(searchQuery) ||
+                    (kol.promoCode || '').toLowerCase().includes(searchQuery) ||
+                    clientText.includes(searchQuery);
+                return matchesStage && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-12 text-center text-slate-500 text-sm">
+                            No KOLs/KOCs in this stage right now. Click <strong>+ Add KOL/KOC</strong> to start outreach!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(kol => {
+                const clientObj = clientCampaigns.find(c => c.id === kol.clientId) || { client: 'Client', campaign: 'Campaign' };
+                const meta = STEP_META[kol.step];
+                const platformColor = getPlatformBadge(kol.platform);
+
+                // Logistics & Brief mini-summary
+                let statusLine = '';
+                if (kol.step < 10) {
+                    statusLine = `<span class="text-xs text-slate-400">Awaiting Step 8–9 confirmation</span>`;
+                } else if (kol.step === 10) {
+                    statusLine = `
+                        <div class="text-xs">
+                            <span class="font-semibold text-purple-700">${kol.fulfillmentMethod}:</span>
+                            <span class="text-slate-600">${kol.fulfillmentDetail || 'Needs address / pickup slot'}</span>
+                        </div>
+                    `;
+                } else {
+                    statusLine = `
+                        <div class="space-y-0.5 text-xs">
+                            <p class="font-medium ${kol.briefCodeSent ? 'text-emerald-700' : 'text-amber-700'}">
+                                ${kol.briefCodeSent ? '✓ Brief & Code Sent' : '● Ready to Send Brief & Code'}
+                            </p>
+                            <p class="text-[11px] font-mono text-slate-500">${kol.promoCode ? 'Code: ' + kol.promoCode : 'No promo code set yet'}</p>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <tr onclick="openKolDetailModal('${kol.id}')" class="hover:bg-slate-50/90 transition cursor-pointer group">
+                        <td class="py-4 px-5">
+                            <div class="flex items-start gap-3">
+                                <div class="w-9 h-9 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                    ${kol.name.slice(0, 2).toUpperCase()}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <p class="font-semibold text-slate-900 group-hover:text-indigo-600 transition">${kol.name}</p>
+                                        <span class="px-2 py-0.5 text-[10px] font-semibold rounded-md ${platformColor}">${kol.platform}</span>
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-600">
+                                            <i data-lucide="message-circle" class="w-2.5 h-2.5 text-indigo-500"></i>${kol.dmChannel}
+                                        </span>
+                                    </div>
+                                    <a href="${kol.profileUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-xs text-indigo-600 hover:text-indigo-700 hover:underline truncate max-w-[240px] sm:max-w-xs">
+                                        <span class="truncate">${kol.profileUrl.replace(/^https?:\/\/(www\.)?/, '')}</span>
+                                        <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+                                    </a>
+                                    <p class="text-[11px] text-slate-400 truncate max-w-xs mt-0.5">${kol.lastDmNote}</p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="py-4 px-4">
+                            <p class="text-xs font-semibold text-slate-800">${clientObj.client}</p>
+                            <p class="text-[11px] text-slate-500">${clientObj.campaign}</p>
+                        </td>
+
+                        <td class="py-4 px-4">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${meta.badge}">
+                                ${meta.label}
+                            </span>
+                        </td>
+
+                        <td class="py-4 px-4">
+                            <p class="text-xs font-semibold text-slate-800">${kol.quoteAmount}</p>
+                            <p class="text-[11px] text-slate-500">${kol.dealType}</p>
+                        </td>
+
+                        <td class="py-4 px-4">
+                            ${statusLine}
+                        </td>
+
+                        <td class="py-4 px-5 text-right" onclick="event.stopPropagation()">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button onclick="openDirectDmDrawer(['${kol.id}'])" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-600 text-pink-700 hover:text-white text-xs font-semibold transition cursor-pointer" title="Open Live DM Console">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    <span>DM</span>
+                                </button>
+                                <button onclick="advanceKolStep('${kol.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-semibold transition cursor-pointer">
+                                    ${meta.nextBtn}
+                                </button>
+                                <button onclick="openKolDetailModal('${kol.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" title="Edit Full Details">
+                                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function getPlatformBadge(platform) {
+            switch (platform) {
+                case 'Instagram': return 'bg-pink-50 text-pink-700';
+                case 'Facebook': return 'bg-blue-50 text-blue-700';
+                case 'TikTok': return 'bg-slate-900 text-white';
+                case 'YouTube': return 'bg-rose-50 text-rose-700';
+                default: return 'bg-slate-100 text-slate-700';
+            }
+        }
+
+        // -------------------- 1-CLICK STEP ADVANCEMENT (STEPS 3 -> 11) --------------------
+        function advanceKolStep(kolId) {
+            const kol = kolPipeline.find(k => k.id === kolId);
+            if (!kol) return;
+
+            if (kol.step < 11) {
+                kol.step += 1;
+                if (kol.step === 7) kol.clientApproved = 'sent';
+                if (kol.step === 8) kol.clientApproved = 'approved';
+                if (kol.step === 11) kol.productPickedUp = true;
+                showToast(`${kol.name} moved to ${STEP_META[kol.step].label}`);
+            } else {
+                kol.briefCodeSent = true;
+                showToast(`Shooting brief & promo code marked SENT to ${kol.name}!`);
+            }
+            renderPipelineTable();
+        }
+
+        // -------------------- KOL WORKFLOW DETAIL MODAL --------------------
+        function openKolDetailModal(kolId) {
+            const kol = kolPipeline.find(k => k.id === kolId);
+            if (!kol) return;
+
+            const clientObj = clientCampaigns.find(c => c.id === kol.clientId) || { client: 'Client', campaign: 'Campaign' };
+
+            document.getElementById('editKolId').value = kol.id;
+            document.getElementById('modalKolAvatar').textContent = kol.name.slice(0, 2).toUpperCase();
+            document.getElementById('modalKolName').textContent = kol.name;
+            document.getElementById('modalKolPlatform').textContent = kol.platform;
+            document.getElementById('modalKolUrlLink').href = kol.profileUrl;
+            document.getElementById('modalKolUrlText').textContent = kol.profileUrl.replace(/^https?:\/\/(www\.)?/, '');
+            document.getElementById('modalKolClientLabel').textContent = `${clientObj.client} (${clientObj.campaign})`;
+            document.getElementById('editKolUrl').value = kol.profileUrl;
+            document.getElementById('dmChannelLabel').textContent = kol.dmChannel;
+
+            document.getElementById('editKolStep').value = String(kol.step);
+            document.getElementById('editDealType').value = kol.dealType;
+            document.getElementById('editQuoteAmount').value = kol.quoteAmount;
+            document.getElementById('editClientApproved').value = kol.clientApproved;
+            document.getElementById('editFulfillmentMethod').value = kol.fulfillmentMethod;
+            document.getElementById('editFulfillmentDetail').value = kol.fulfillmentDetail;
+            document.getElementById('editProductPickedUp').checked = kol.productPickedUp;
+            document.getElementById('editPromoCode').value = kol.promoCode;
+            document.getElementById('editShootingBrief').value = kol.shootingBrief;
+            document.getElementById('editBriefCodeSent').checked = kol.briefCodeSent;
+
+            // Auto-select relevant DM template based on current step
+            const tplSelect = document.getElementById('dmTemplateSelect');
+            if (kol.step <= 4) tplSelect.value = 'step3';
+            else if (kol.step <= 6) tplSelect.value = 'step5';
+            else if (kol.step <= 10) tplSelect.value = 'step9';
+            else tplSelect.value = 'step11';
+            loadDmTemplate();
+
+            openModal('kolDetailModal');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function loadDmTemplate() {
+            const kolId = document.getElementById('editKolId').value;
+            const kol = kolPipeline.find(k => k.id === kolId);
+            const clientObj = clientCampaigns.find(c => c.id === kol?.clientId) || { client: 'Brand', campaign: 'Campaign' };
+            const tpl = document.getElementById('dmTemplateSelect').value;
+            const box = document.getElementById('dmMessagePreview');
+
+            const name = kol ? kol.name.split(' ')[0] : 'there';
+            const templates = {
+                step3: `Hi ${name}! We love your ${kol?.platform || 'content'} style and would love to invite you to ${clientObj.client}'s "${clientObj.campaign}" campaign. Are you open to collaboration? Happy to share the brief!`,
+                step5: `Thanks for replying ${name}! Here are the campaign details for ${clientObj.client}. Could you share your rate / quotation or let us know if you're open to a barter collaboration?`,
+                step9: `Great news ${name} — ${clientObj.client} has confirmed you for the campaign! 🎉 Would you prefer courier delivery (please share address & phone) or store pick-up?`,
+                step11: `Hi ${name}! Now that you've received the product, here is your shooting brief: [${document.getElementById('editShootingBrief').value || 'Brief Link'}] and your personal promo code: ${document.getElementById('editPromoCode').value || 'CODE15'}. Let us know once draft is ready!`
+            };
+            box.value = templates[tpl] || '';
+        }
+
+        function copyDmText() {
+            const textarea = document.getElementById('dmMessagePreview');
+            textarea.select();
+            document.execCommand('copy');
+            showToast('DM template copied to clipboard!');
+        }
+
+        function sendViaMetaApi() {
+            const kolId = document.getElementById('editKolId').value;
+            const kol = kolPipeline.find(k => k.id === kolId);
+            const msg = document.getElementById('dmMessagePreview').value.trim();
+            if (!kol || !msg) return;
+
+            kol.lastDmNote = `Sent via ${kol.dmChannel} API just now`;
+            renderPipelineTable();
+            showToast(`Message dispatched to ${kol.name} via ${kol.dmChannel} API!`);
+        }
+
+        function saveKolWorkflow(e) {
+            e.preventDefault();
+            const kolId = document.getElementById('editKolId').value;
+            const kol = kolPipeline.find(k => k.id === kolId);
+            if (!kol) return;
+
+            kol.profileUrl = normalizeUrl(document.getElementById('editKolUrl').value);
+            kol.step = parseInt(document.getElementById('editKolStep').value, 10);
+            kol.dealType = document.getElementById('editDealType').value;
+            kol.quoteAmount = document.getElementById('editQuoteAmount').value.trim() || 'TBD';
+            kol.clientApproved = document.getElementById('editClientApproved').value;
+            kol.fulfillmentMethod = document.getElementById('editFulfillmentMethod').value;
+            kol.fulfillmentDetail = document.getElementById('editFulfillmentDetail').value.trim();
+            kol.productPickedUp = document.getElementById('editProductPickedUp').checked;
+            kol.promoCode = document.getElementById('editPromoCode').value.trim();
+            kol.shootingBrief = document.getElementById('editShootingBrief').value.trim();
+            kol.briefCodeSent = document.getElementById('editBriefCodeSent').checked;
+
+            // Auto-sync logical step transitions if checkboxes were ticked
+            if (kol.clientApproved === 'approved' && kol.step < 8) kol.step = 8;
+            if (kol.productPickedUp && kol.step === 10) kol.step = 11;
+
+            renderPipelineTable();
+            closeModal('kolDetailModal');
+            showToast(`Saved progress for ${kol.name}`);
+        }
+
+        // -------------------- ADD KOL & NEW CLIENT BRIEF --------------------
+        function normalizeUrl(raw) {
+            const trimmed = (raw || '').trim();
+            if (!trimmed) return '';
+            return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+        }
+
+        function autoDetectPlatformFromUrl(url) {
+            const lower = (url || '').toLowerCase();
+            const platformSelect = document.getElementById('newKolPlatform');
+            if (!platformSelect) return;
+
+            if (lower.includes('instagram.com') || lower.includes('instagr.am')) {
+                platformSelect.value = 'Instagram';
+            } else if (lower.includes('facebook.com') || lower.includes('fb.com')) {
+                platformSelect.value = 'Facebook';
+            } else if (lower.includes('tiktok.com')) {
+                platformSelect.value = 'TikTok';
+            } else if (lower.includes('youtube.com') || lower.includes('youtu.be')) {
+                platformSelect.value = 'YouTube';
+            }
+        }
+
+        function openAddKolModal() {
+            const select = document.getElementById('newKolClient');
+            select.innerHTML = clientCampaigns
+                .filter(c => c.id !== 'ALL')
+                .map(c => `<option value="${c.id}" ${c.id === selectedClientId ? 'selected' : ''}>${c.client} — ${c.campaign}</option>`)
+                .join('');
+            openModal('addKolModal');
+        }
+
+        function handleAddKol(e) {
+            e.preventDefault();
+            const clientId = document.getElementById('newKolClient').value;
+            const name = document.getElementById('newKolName').value.trim();
+            const profileUrl = normalizeUrl(document.getElementById('newKolUrl').value);
+            const platform = document.getElementById('newKolPlatform').value;
+            const step = parseInt(document.getElementById('newKolStep').value, 10);
+
+            kolPipeline.unshift({
+                id: 'KOL-' + (10 + kolPipeline.length + 1),
+                clientId,
+                name,
+                profileUrl,
+                platform,
+                dmChannel: platform === 'Facebook' ? 'FB Messenger' : 'IG DM',
+                lastDmNote: 'Added from discovery — Ready for outreach',
+                step,
+                dealType: 'Paid',
+                quoteAmount: 'Pending Quote',
+                clientApproved: 'pending',
+                fulfillmentMethod: 'Delivery',
+                fulfillmentDetail: '',
+                productPickedUp: false,
+                promoCode: '',
+                shootingBrief: '',
+                briefCodeSent: false,
+                messages: []
+            });
+
+            renderClientPills();
+            renderPipelineTable();
+            closeModal('addKolModal');
+            document.getElementById('addKolForm').reset();
+            showToast(`Added ${name} to your campaign pipeline!`);
+        }
+
+        // -------------------- IG KOC DISCOVERY & FILTER MODAL --------------------
+        function openDiscoverIgModal() {
+            const clientSelect = document.getElementById('discoveryTargetClient');
+            clientSelect.innerHTML = clientCampaigns
+                .filter(c => c.id !== 'ALL')
+                .map(c => `<option value="${c.id}" ${c.id === selectedClientId ? 'selected' : ''}>${c.client} — ${c.campaign}</option>`)
+                .join('');
+
+            renderIgDiscoveryList();
+            openModal('discoverIgModal');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderIgDiscoveryList() {
+            const container = document.getElementById('igDiscoveryResults');
+            const keyword = (document.getElementById('igFilterKeyword')?.value || '').toLowerCase().trim();
+            const niche = document.getElementById('igFilterNiche')?.value || 'ALL';
+            const tier = document.getElementById('igFilterTier')?.value || 'ALL';
+            const minEr = parseFloat(document.getElementById('igFilterEr')?.value || '0');
+
+            const matches = igDiscoveryPool.filter(koc => {
+                const matchKeyword = !keyword ||
+                    koc.name.toLowerCase().includes(keyword) ||
+                    koc.profileUrl.toLowerCase().includes(keyword) ||
+                    koc.bio.toLowerCase().includes(keyword) ||
+                    koc.niche.toLowerCase().includes(keyword);
+                const matchNiche = niche === 'ALL' || koc.niche === niche;
+                const matchTier = tier === 'ALL' || koc.tier === tier;
+                const matchEr = koc.engagementRate >= minEr;
+                return matchKeyword && matchNiche && matchTier && matchEr;
+            });
+
+            document.getElementById('selectedIgCount').textContent = selectedDiscoveryIds.size;
+
+            if (matches.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center text-xs text-slate-500">
+                        No Instagram KOCs match these filters. Try broadening your niche or follower tier.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = matches.map(koc => {
+                const isChecked = selectedDiscoveryIds.has(koc.id);
+                const alreadyInPipeline = kolPipeline.some(p => p.profileUrl.toLowerCase() === koc.profileUrl.toLowerCase());
+
+                return `
+                    <div onclick="toggleIgDiscoverySelect('${koc.id}')" class="p-3.5 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${
+                        isChecked ? 'border-pink-400 bg-pink-50/40' : 'border-slate-200 hover:border-slate-300 bg-white'
+                    }">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleIgDiscoverySelect('${koc.id}')" class="w-4 h-4 rounded text-pink-600 focus:ring-pink-500 cursor-pointer">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                                ${koc.name.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-bold text-slate-900">${koc.name}</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-pink-50 text-pink-700">${koc.niche}</span>
+                                    ${alreadyInPipeline ? '<span class="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-emerald-50 text-emerald-700">In Pipeline</span>' : ''}
+                                </div>
+                                <a href="${koc.profileUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-xs text-indigo-600 hover:underline inline-flex items-center gap-1 truncate max-w-xs sm:max-w-md">
+                                    <span class="truncate">${koc.profileUrl}</span>
+                                    <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+                                </a>
+                                <p class="text-[11px] text-slate-500 truncate mt-0.5">${koc.bio}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4 shrink-0">
+                            <div class="text-right hidden sm:block">
+                                <p class="text-xs font-bold text-slate-900">${koc.followersLabel} <span class="font-normal text-slate-400">followers</span></p>
+                                <p class="text-[11px] font-semibold text-emerald-600">${koc.engagementRate}% ER</p>
+                            </div>
+                            <button type="button" onclick="event.stopPropagation(); directDmSingleDiscoveryKoc('${koc.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-pink-600 text-white text-xs font-semibold transition cursor-pointer">
+                                DM Now
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleIgDiscoverySelect(discId) {
+            if (selectedDiscoveryIds.has(discId)) {
+                selectedDiscoveryIds.delete(discId);
+            } else {
+                selectedDiscoveryIds.add(discId);
+            }
+            renderIgDiscoveryList();
+        }
+
+        function clearIgSelection() {
+            selectedDiscoveryIds.clear();
+            renderIgDiscoveryList();
+        }
+
+        function ensureDiscoveryKocInPipeline(discId, clientId) {
+            const disc = igDiscoveryPool.find(d => d.id === discId);
+            if (!disc) return null;
+
+            let existing = kolPipeline.find(k => k.profileUrl.toLowerCase() === disc.profileUrl.toLowerCase() && k.clientId === clientId);
+            if (!existing) {
+                existing = {
+                    id: 'KOL-' + (10 + kolPipeline.length + 1),
+                    clientId,
+                    name: disc.name,
+                    profileUrl: disc.profileUrl,
+                    platform: 'Instagram',
+                    dmChannel: 'IG DM',
+                    lastDmNote: `Filtered IG KOC (${disc.followersLabel} • ${disc.niche}) — Ready for Step 3 DM`,
+                    step: 3,
+                    dealType: 'Paid + Barter',
+                    quoteAmount: 'Pending Quote',
+                    clientApproved: 'pending',
+                    fulfillmentMethod: 'Delivery',
+                    fulfillmentDetail: '',
+                    productPickedUp: false,
+                    promoCode: '',
+                    shootingBrief: '',
+                    briefCodeSent: false,
+                    apiWindowOpen: disc.hasRepliedBefore,
+                    messages: []
+                };
+                kolPipeline.unshift(existing);
+            }
+            return existing;
+        }
+
+        function directDmSingleDiscoveryKoc(discId) {
+            const targetClientId = document.getElementById('discoveryTargetClient').value;
+            const kol = ensureDiscoveryKocInPipeline(discId, targetClientId);
+            if (!kol) return;
+
+            renderClientPills();
+            renderPipelineTable();
+            closeModal('discoverIgModal');
+            openDirectDmDrawer([kol.id]);
+        }
+
+        function startDmWithSelectedIgKocs() {
+            if (selectedDiscoveryIds.size === 0) {
+                showToast('Please select at least 1 Instagram KOC first.');
+                return;
+            }
+            const targetClientId = document.getElementById('discoveryTargetClient').value;
+            const createdIds = [];
+
+            selectedDiscoveryIds.forEach(discId => {
+                const kol = ensureDiscoveryKocInPipeline(discId, targetClientId);
+                if (kol) createdIds.push(kol.id);
+            });
+
+            selectedDiscoveryIds.clear();
+            renderClientPills();
+            renderPipelineTable();
+            closeModal('discoverIgModal');
+            openDirectDmDrawer(createdIds);
+        }
+
+        // -------------------- LIVE IN-DASHBOARD IG DM DRAWER --------------------
+        function openDirectDmDrawer(kolIds) {
+            dmQueueKolIds = kolIds;
+            activeDmKolId = kolIds[0];
+
+            // Ensure every KOL has a messages array initialized
+            kolIds.forEach(id => {
+                const k = kolPipeline.find(item => item.id === id);
+                if (k && !Array.isArray(k.messages)) {
+                    k.messages = k.lastDmNote ? [{ sender: 'system', text: k.lastDmNote, time: 'Earlier' }] : [];
+                }
+            });
+
+            renderDmDrawer();
+            const drawer = document.getElementById('igDmDrawer');
+            drawer.classList.remove('hidden');
+            drawer.classList.add('flex');
+            applyDrawerTemplate('step3');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeIgDmDrawer() {
+            const drawer = document.getElementById('igDmDrawer');
+            drawer.classList.add('hidden');
+            drawer.classList.remove('flex');
+        }
+
+        function switchActiveDmRecipient(kolId) {
+            activeDmKolId = kolId;
+            renderDmDrawer();
+            applyDrawerTemplate('step3');
+        }
+
+        function renderDmDrawer() {
+            const tabsEl = document.getElementById('dmRecipientTabs');
+            const headerEl = document.getElementById('dmActiveRecipientHeader');
+            const messagesEl = document.getElementById('dmChatMessages');
+
+            tabsEl.innerHTML = dmQueueKolIds.map(id => {
+                const k = kolPipeline.find(item => item.id === id);
+                if (!k) return '';
+                const isActive = id === activeDmKolId;
+                return `
+                    <button type="button" onclick="switchActiveDmRecipient('${id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap cursor-pointer ${
+                        isActive ? 'bg-pink-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                    }">
+                        ${k.name}
+                    </button>
+                `;
+            }).join('');
+
+            const activeKol = kolPipeline.find(k => k.id === activeDmKolId);
+            if (!activeKol) return;
+
+            const clientObj = clientCampaigns.find(c => c.id === activeKol.clientId) || { client: 'Client', campaign: 'Campaign' };
+            const igHandle = activeKol.profileUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/$/, '');
+            const igWebDmFallback = igHandle && !igHandle.includes('/') ? `https://ig.me/m/${igHandle}` : activeKol.profileUrl;
+
+            headerEl.innerHTML = `
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-900 truncate">${activeKol.name}</span>
+                        <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-white text-indigo-700 border border-indigo-200">${clientObj.client}</span>
+                    </div>
+                    <a href="${activeKol.profileUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-600 hover:underline truncate block">
+                        ${activeKol.profileUrl}
+                    </a>
+                </div>
+                <a href="${igWebDmFallback}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1 shrink-0" title="Open Instagram Direct Web if 1st cold outreach requires manual initiation">
+                    <span>ig.me Direct</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+            `;
+
+            // Populate Step 6 "Drop into Campaign" controls with active KOL's state
+            const campaignSelect = document.getElementById('dmConfirmCampaignSelect');
+            campaignSelect.innerHTML = clientCampaigns
+                .filter(c => c.id !== 'ALL')
+                .map(c => `<option value="${c.id}" ${c.id === activeKol.clientId ? 'selected' : ''}>${c.client} — ${c.campaign}</option>`)
+                .join('');
+
+            document.getElementById('dmConfirmDealType').value = activeKol.dealType || 'Paid';
+            const cleanQuote = (activeKol.quoteAmount === 'Pending Quote' || activeKol.quoteAmount === 'Waiting Reply') ? '' : activeKol.quoteAmount;
+            document.getElementById('dmConfirmQuote').value = cleanQuote || '';
+            document.getElementById('dmStepStatusBadge').textContent = STEP_META[activeKol.step]?.label || `Step ${activeKol.step}`;
+
+            const dropBtn = document.getElementById('dmDropToCampaignBtn');
+            if (activeKol.step >= 6) {
+                dropBtn.className = 'w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer';
+                dropBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i><span>In Campaign List (Step ${activeKol.step}) • Update Campaign / Terms</span>`;
+            } else {
+                dropBtn.className = 'w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer';
+                dropBtn.innerHTML = `<i data-lucide="folder-check" class="w-3.5 h-3.5"></i><span>Confirm & Drop into Campaign List (Step 6)</span>`;
+            }
+
+            const msgs = activeKol.messages || [];
+            if (msgs.length === 0) {
+                messagesEl.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center px-6 text-slate-400">
+                        <i data-lucide="sparkles" class="w-6 h-6 text-pink-400 mb-2"></i>
+                        <p class="text-xs font-semibold text-slate-600">Ready to send Step 3 1st Outreach</p>
+                        <p class="text-[11px] mt-1">Select a quick template below or type your campaign brief invite to ${activeKol.name}.</p>
+                    </div>
+                `;
+            } else {
+                messagesEl.innerHTML = msgs.map(m => {
+                    if (m.sender === 'me') {
+                        return `
+                            <div class="flex flex-col items-end">
+                                <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-indigo-600 text-white text-xs leading-relaxed shadow-xs">
+                                    ${m.text}
+                                </div>
+                                <span class="text-[10px] text-slate-400 mt-1">You (${activeKol.dmChannel}) • ${m.time}</span>
+                            </div>
+                        `;
+                    } else if (m.sender === 'kol') {
+                        return `
+                            <div class="flex flex-col items-start">
+                                <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-slate-800 text-xs leading-relaxed shadow-xs">
+                                    ${m.text}
+                                </div>
+                                <span class="text-[10px] text-emerald-600 font-medium mt-1">${activeKol.name} • ${m.time}</span>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="text-center">
+                            <span class="inline-block px-3 py-1 rounded-full bg-slate-200/70 text-[11px] text-slate-600">${m.text}</span>
+                        </div>
+                    `;
+                }).join('');
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function applyDrawerTemplate(stepKey) {
+            const activeKol = kolPipeline.find(k => k.id === activeDmKolId);
+            if (!activeKol) return;
+            const clientObj = clientCampaigns.find(c => c.id === activeKol.clientId) || { client: 'Brand', campaign: 'Campaign' };
+            const firstName = activeKol.name.split(' ')[0];
+
+            const templates = {
+                step3: `Hi ${firstName}! We love your Instagram content and would love to invite you to ${clientObj.client}'s "${clientObj.campaign}" campaign. Are you interested? Happy to share the brief!`,
+                step5: `Thanks for replying ${firstName}! Could you share your rate / quotation or let us know if you're open to a barter collaboration for ${clientObj.client}?`,
+                step9: `Hi ${firstName}! ${clientObj.client} has confirmed you for the campaign 🎉 Would you prefer courier delivery (please share address & contact) or store pick-up?`,
+                step11: `Hi ${firstName}! Here is your shooting brief and your unique promo code (${activeKol.promoCode || 'CODE15'}). Let us know once your draft is ready!`
+            };
+
+            document.getElementById('drawerDmInput').value = templates[stepKey] || '';
+        }
+
+        function sendDrawerDmMessage() {
+            const activeKol = kolPipeline.find(k => k.id === activeDmKolId);
+            const input = document.getElementById('drawerDmInput');
+            const text = input.value.trim();
+            if (!activeKol || !text) return;
+
+            if (!Array.isArray(activeKol.messages)) activeKol.messages = [];
+            activeKol.messages.push({
+                sender: 'me',
+                text,
+                time: 'Just now'
+            });
+
+            activeKol.lastDmNote = `You sent DM: "${text.slice(0, 48)}..."`;
+            if (activeKol.step === 3) {
+                activeKol.step = 4; // Automatically move to Step 4: Waiting 1st Reply
+            }
+
+            input.value = '';
+            renderDmDrawer();
+            renderPipelineTable();
+            showToast(`IG DM sent to ${activeKol.name} & updated to ${STEP_META[activeKol.step].label}`);
+        }
+
+        function simulateKocReply() {
+            const activeKol = kolPipeline.find(k => k.id === activeDmKolId);
+            if (!activeKol) return;
+
+            if (!Array.isArray(activeKol.messages)) activeKol.messages = [];
+            const isFollowUpReply = activeKol.step >= 5;
+            const replyText = isFollowUpReply
+                ? 'Yes, count me in! My rate is $1,500 HKD for 1 IG Reel + 2 Stories. Ready to join the campaign!'
+                : 'Hi! Thanks for reaching out 😊 Yes, I am interested! Please share the campaign details and deliverables.';
+
+            activeKol.messages.push({
+                sender: 'kol',
+                text: replyText,
+                time: 'Just now'
+            });
+
+            if (isFollowUpReply && !document.getElementById('dmConfirmQuote').value) {
+                document.getElementById('dmConfirmQuote').value = '$1,500 HKD';
+            }
+
+            activeKol.step = 5; // Advance to Step 5 (Ask quote/barter)
+            activeKol.lastDmNote = isFollowUpReply
+                ? 'KOC agreed in DM ($1,500 HKD)! Ready to drop into Step 6 campaign list'
+                : 'Replied on IG DM! Ready for Step 5 quote/barter follow-up';
+
+            renderDmDrawer();
+            renderPipelineTable();
+            showToast(isFollowUpReply
+                ? `${activeKol.name} agreed! Click "Confirm & Drop into Campaign List" above.`
+                : `${activeKol.name} replied! Moved to Step 5 (Ask Quote / Barter).`);
+        }
+
+        function confirmKocIntoCampaignFromDm() {
+            const activeKol = kolPipeline.find(k => k.id === activeDmKolId);
+            if (!activeKol) return;
+
+            const destClientId = document.getElementById('dmConfirmCampaignSelect').value;
+            const dealType = document.getElementById('dmConfirmDealType').value;
+            const quoteInput = document.getElementById('dmConfirmQuote').value.trim();
+            const finalQuote = quoteInput || (dealType === 'Barter' ? 'Barter Deal' : 'Agreed (TBD)');
+
+            activeKol.clientId = destClientId;
+            activeKol.dealType = dealType;
+            activeKol.quoteAmount = finalQuote;
+            if (activeKol.step < 6) {
+                activeKol.step = 6; // Step 6: Confirmed, put into campaign list
+            }
+
+            const destCampaign = clientCampaigns.find(c => c.id === destClientId) || { client: 'Client', campaign: 'Campaign' };
+            if (!Array.isArray(activeKol.messages)) activeKol.messages = [];
+            activeKol.messages.push({
+                sender: 'system',
+                text: `✓ Dropped into ${destCampaign.client} (${destCampaign.campaign}) • Step 6 (${dealType}: ${finalQuote})`,
+                time: 'Just now'
+            });
+
+            activeKol.lastDmNote = `Confirmed in DM → Added to ${destCampaign.client} list (${dealType}: ${finalQuote})`;
+
+            renderClientPills();
+            renderDmDrawer();
+            renderPipelineTable();
+            showToast(`Dropped ${activeKol.name} into ${destCampaign.client} — ${destCampaign.campaign} (Step 6)!`);
+        }
+
+        function openNewBriefModal() {
+            openModal('newBriefModal');
+        }
+
+        function handleCreateBrief(e) {
+            e.preventDefault();
+            const client = document.getElementById('briefClientName').value.trim();
+            const campaign = document.getElementById('briefCampaignTitle').value.trim();
+            const newId = 'CL-' + (clientCampaigns.length + 1);
+
+            clientCampaigns.push({
+                id: newId,
+                client,
+                campaign,
+                color: 'bg-indigo-100 text-indigo-700'
+            });
+
+            selectedClientId = newId;
+            renderClientPills();
+            renderPipelineTable();
+            closeModal('newBriefModal');
+            document.getElementById('newBriefForm').reset();
+            showToast(`New client brief "${client} — ${campaign}" created!`);
+        }
+
+        // -------------------- COPY SHORTLIST FOR CLIENT (STEP 7) --------------------
+        function copyClientShortlist() {
+            const scoped = selectedClientId === 'ALL'
+                ? kolPipeline
+                : kolPipeline.filter(k => k.clientId === selectedClientId);
+
+            if (scoped.length === 0) {
+                showToast('No KOLs in the current view to copy.');
+                return;
+            }
+
+            const lines = scoped.map((k, idx) => {
+                const c = clientCampaigns.find(cl => cl.id === k.clientId);
+                return `${idx + 1}. ${k.name} (${k.profileUrl} | ${k.platform}) — ${k.dealType}: ${k.quoteAmount} [${c?.client || ''}]`;
+            });
+
+            const textToCopy = `KOL/KOC Campaign Shortlist for Final Confirmation:\n\n${lines.join('\n')}`;
+            const temp = document.createElement('textarea');
+            temp.value = textToCopy;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            showToast(`Copied ${scoped.length} KOLs + quotes to clipboard for your client!`);
+        }
+
+        // -------------------- META API SETTINGS --------------------
+        function openMetaApiModal() {
+            openModal('metaApiModal');
+        }
+
+        function saveMetaApiSettings(e) {
+            e.preventDefault();
+            closeModal('metaApiModal');
+            showToast('Meta Graph API (IG DM & FB Messenger) webhook verified & synced!');
+        }
+
+        // -------------------- GENERIC MODAL & TOAST HELPERS --------------------
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            sidebar.classList.toggle('-translate-x-full', !isClosed);
+            backdrop.classList.toggle('hidden', !isClosed);
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700/80 transform transition-all duration-200 translate-y-2 opacity-0';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-400 shrink-0"></span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 200);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
